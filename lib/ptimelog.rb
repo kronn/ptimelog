@@ -4,7 +4,6 @@ $LOAD_PATH.unshift File.dirname(__FILE__)
 
 # Autoloading and such
 module Ptimelog
-  autoload :App, 'ptimelog/app'
   autoload :Configuration, 'ptimelog/configuration'
   autoload :DataSource, 'ptimelog/data_source'
   autoload :DeprecationWarning, 'ptimelog/deprecation_warning'
@@ -33,6 +32,5 @@ module Ptimelog
     autoload :Info, 'ptimelog/command/info'
     autoload :Show, 'ptimelog/command/show'
     autoload :Upload, 'ptimelog/command/upload'
-    autoload :Version, 'ptimelog/command/version'
   end
 end

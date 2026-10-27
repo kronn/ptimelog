@@ -92,9 +92,6 @@ module Ptimelog
     # hide lunch and breaks
     def hidden? = @description.to_s.end_with?('**') || !publishable?
 
-    # or something like @tags.to_a.include?('special-team'), still needs to be implemented...
-    def selected? = true
-
     def billable? = @billable == BILLABLE
 
     def publishable? = @publishable != false

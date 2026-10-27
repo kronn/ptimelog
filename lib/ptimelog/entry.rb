@@ -25,6 +25,7 @@ module Ptimelog
     end
 
     class << self
+      # TODO: this only covers one backend, move into timelog-class
       def from_timelog(matched_line)
         entry = new
         entry.from_timelog(matched_line)
@@ -32,6 +33,7 @@ module Ptimelog
       end
     end
 
+    # TODO: this only covers one backend, move into timelog-class
     def from_timelog(matched_line)
       self.date        = matched_line[:date]
       self.ticket      = matched_line[:ticket]

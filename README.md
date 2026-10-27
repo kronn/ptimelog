@@ -28,7 +28,7 @@ small tooling to transfer timelog-entries from gtimelog's timelog.txt or the tas
 - [x] avoid duplicate entries
   - [x] start/end time as indicator?
 - [x] offer rounding times to the next 5, 10 or 15 minutes
-- [x] allow to add entries from the command-line
+- [-] allow to add entries from the command-line (removed in 0.13.0)
 - [ ] handle time-account and billable better
   - [ ] import time-accounts from ptime (https://time.puzzle.ch/work_items/search.json?q=search%20terms)
     - [ ] with a dedicated cli?
@@ -48,7 +48,6 @@ small tooling to transfer timelog-entries from gtimelog's timelog.txt or the tas
   - [ ] time-account/billable/metadata lookup from a note
   - [x] support show-command: output the entries of a day
   - [x] support upload-command: send the entries of a day to ptime
-  - [ ] support add-command: add a new entry to the current day
   - [ ] support "last"-day for obsidian
 
 ## Installation
@@ -72,7 +71,6 @@ Currently supported actions are
 - upload
 - confirm
 - edit
-- add
 - version
 - help
 - info
@@ -105,26 +103,29 @@ edits an inferer-script, which is the thing that can still be edited.
 Otherwise, a script to determine the time-account is loaded.
 
 
-### Adding entries
+### Adding entries (removed)
 
-In order to add entries with the ptimelog-cli, the complete entry needs to be
-quoted on the command-line to count as one argument.
+Up to 0.12.0 there was an add-action that appended an entry to the
+timelog.txt:
 
     $ ptimelog add 'ticket 1337: Implement requirements -- client coding'
 
-While this requires some knowledge of the file-format, it is no different than
-entering the same string in gTimelog. For now, the entry is added to the
-timelog.txt as it is passed. By default, the date/time added to the entry is
-the one when the command is executed.
+It is gone since 0.13.0. It had been broken for a while: no datasource
+implemented the write it called, so every invocation ended in a
+`NoMethodError`. With Obsidian as datasource it cannot come back in that
+shape at all — tracked time belongs to a task in Operon, and only Operon may
+write it. This is a self-imposed limitation, of course.
 
-You can prefix a positive or negative signed number to slightly skew the entry
-(think: '-5 meeting' or '+5 lunch \*\*') or even set a precise time ('10:30
-meeting').
+Patches are welcome, but be warned that this is not a small job. See
+[docs/add-command.md](docs/add-command.md): section 9 describes what a rebuild
+for the timelog.txt backend needs, sections 1 to 8 why the Obsidian side is
+hard. Tracking time in Operon needs a task with correct tracking attributes.
+Adding those is not impossible, but to cumbersome for now, for me.
 
-    $ ptimelog add '-5 meeting: Discuss requirements -- client planning'
-
-:warn: Not available for the Obsidian-Datasource. Tracked time belongs to
-a task in Operon, and only Operon may write it.
+It might come back to support automating events like closing or opening the
+laptop (via a lidswitch-script) and locking or unlocking the screen (via a hook
+in your screen-locker). But this requires some thought and careful planning.
+Currently, I am happy enough using drag&drop in Operon.
 
 ### Showing the Version
 

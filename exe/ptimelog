@@ -13,7 +13,6 @@ parser.add_command(CmdParse::VersionCommand.new)
 parser.add_command(CmdParse::HelpCommand.new, default: true)
 parser.add_command(Ptimelog::Command::Info.new)
 
-parser.add_command(Ptimelog::Command::Add.new)
 parser.add_command(Ptimelog::Command::Edit.new)
 parser.add_command(Ptimelog::Command::Show.new)
 parser.add_command(Ptimelog::Command::Upload.new)

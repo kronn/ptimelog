@@ -19,21 +19,12 @@ RSpec/BeNil:
   Exclude:
     - 'spec/ptimelog_spec.rb'
 
-# Offense count: 1
-RSpec/BeforeAfterAll:
-  Exclude:
-    - '**/spec/spec_helper.rb'
-    - '**/spec/rails_helper.rb'
-    - '**/spec/support/**/*.rb'
-    - 'spec/ptimelog/command/add_spec.rb'
-
 # Offense count: 20
 # Configuration parameters: Prefixes, AllowedPatterns.
 # Prefixes: when, with, without
 RSpec/ContextWording:
   Exclude:
     - 'spec/ptimelog/app_spec.rb'
-    - 'spec/ptimelog/command/add_spec.rb'
     - 'spec/ptimelog/command/base_spec.rb'
     - 'spec/ptimelog/command/edit_spec.rb'
     - 'spec/ptimelog/day_spec.rb'
@@ -58,7 +49,6 @@ RSpec/EmptyLineAfterFinalLet:
 # This cop supports safe autocorrection (--autocorrect).
 RSpec/EmptyLineAfterSubject:
   Exclude:
-    - 'spec/ptimelog/command/add_spec.rb'
     - 'spec/ptimelog/command/edit_spec.rb'
 
 # Offense count: 32
@@ -72,13 +62,7 @@ RSpec/ExampleLength:
 # SupportedStyles: implicit, each, example
 RSpec/HookArgument:
   Exclude:
-    - 'spec/ptimelog/command/add_spec.rb'
     - 'spec/spec_helper.rb'
-
-# Offense count: 3
-RSpec/IdenticalEqualityAssertion:
-  Exclude:
-    - 'spec/ptimelog/command/add_spec.rb'
 
 # Offense count: 2
 # This cop supports safe autocorrection (--autocorrect).
@@ -86,7 +70,6 @@ RSpec/IdenticalEqualityAssertion:
 # SupportedStyles: single_line_only, single_statement_only, disallow, require_implicit
 RSpec/ImplicitSubject:
   Exclude:
-    - 'spec/ptimelog/command/add_spec.rb'
     - 'spec/ptimelog/day_spec.rb'
 
 # Offense count: 2
@@ -117,7 +100,6 @@ RSpec/MultipleExpectations:
 RSpec/NamedSubject:
   Exclude:
     - 'spec/ptimelog/app_spec.rb'
-    - 'spec/ptimelog/command/add_spec.rb'
     - 'spec/ptimelog/command/base_spec.rb'
     - 'spec/ptimelog/command/edit_spec.rb'
     - 'spec/ptimelog/command/upload_spec.rb'
@@ -133,7 +115,6 @@ RSpec/NamedSubject:
 # SupportedStyles: not_to, to_not
 RSpec/NotToNot:
   Exclude:
-    - 'spec/ptimelog/command/add_spec.rb'
     - 'spec/ptimelog/day_spec.rb'
     - 'spec/ptimelog/entry_spec.rb'
     - 'spec/ptimelog/script_spec.rb'

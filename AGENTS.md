@@ -3,6 +3,7 @@
 - written in Ruby
 - Tests with RSpec, execute `rspec` to run them
 - Code-Style is checked with RuboCop, run `rubocop` to check
+- the default rake-task (`rake`) runs both rspec and rubocop in an row
 
 ## Ideas
 
@@ -38,5 +39,5 @@ This describes a time-entry from 10:00 to 11:00 o'clock. The entry's ticket is "
 - run `rspec` to ensure that
 - if any spec fails, fix the new implementation until all specs pass
 - Lastly, run `rubocop` to ensure the code-style is good.
-- verify completeness by running `rspec` and `rubocop`.
+- verify completeness by running `rake` (runs `rubocop` and `rspec` together).
 - Propose a commit-message, summarizing the need for the change

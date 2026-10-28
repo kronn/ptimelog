@@ -2,44 +2,29 @@
 
 require 'spec_helper'
 
-xdescribe Ptimelog::Command::Upload do
-  subject { described_class.new }
+describe Ptimelog::Command::Upload do
+  subject(:cmd) { described_class.new }
 
-  let(:config) do
-    {
-      base_url: 'https://puzzletime.example.net',
-    }
-  end
-
-  let(:entries) do
-    {
-      '1970-01-01' => [
-        Ptimelog::Entry.new,
-        Ptimelog::Entry.new,
-        Ptimelog::Entry.new,
-        Ptimelog::Entry.new,
-        Ptimelog::Entry.new,
-      ],
-    }
-  end
+  include_context 'mocked timelog'
 
   before do
-    subject.entries = entries
+    Ptimelog::Configuration.instance['base_url'] = 'https://puzzletime.example.net'
   end
 
   it 'opens a browser with a configured domain' do
-    allow(subject).to receive(:puts).and_return(true)
+    allow(cmd).to receive(:puts)
 
-    expect(subject).to receive(:xdg_open).with(
+    expect(cmd).to receive(:xdg_open).with(
       %r{https://puzzletime.example.net}, silent: true
-    ).exactly(5).times.and_return(true)
+    ).exactly(5).times
 
-    subject.run
+    cmd.execute(mocked_timelog_date)
   end
 
   it 'states which date is being uploaded' do
-    allow(subject).to receive(:xdg_open).and_return(true)
+    allow(cmd).to receive(:xdg_open)
 
-    expect { subject.run }.to output(/Uploading 1970-01-01/).to_stdout
+    expect { cmd.execute(mocked_timelog_date) }
+      .to output(/Uploading #{mocked_timelog_date}/).to_stdout
   end
 end

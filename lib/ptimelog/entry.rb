@@ -94,6 +94,9 @@ module Ptimelog
     # hide lunch and breaks
     def hidden? = @description.to_s.end_with?('**') || !publishable?
 
+    # filter all mentioned tags
+    def tagged_with?(wanted) = wanted.all? { |tag| tag_list.include?(tag) }
+
     def billable? = @billable == BILLABLE
 
     def publishable? = @publishable != false

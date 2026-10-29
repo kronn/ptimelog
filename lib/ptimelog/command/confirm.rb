@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'shellwords'
+
 module Ptimelog
   module Command
     # show entries of one day or all of them
@@ -11,31 +13,36 @@ module Ptimelog
         @durations = false
         @dry_run = false
         @entries = {}
+        @tags = []
         @config = Configuration.instance
 
         options.on('-d', '--durations', 'Summarize durations by ticket') { @durations = true }
+        options.on('-t', '--tag TAG', 'Only entries with this tag, repeat to narrow down') { |tag| @tags << tag }
         options.on('-n', '--dry-run', 'Do not execute, just dry-run') { @dry_run = true }
       end
 
-      def execute(maybe_named_day) # rubocop:disable Metrics/AbcSize,Metrics/CyclomaticComplexity
+      def execute(maybe_named_day)
         @day = Ptimelog::NamedDate.new.named_date(maybe_named_day)
         @entries = Ptimelog::DataSource.new(@config, @day).entries
 
         @entries.each do |date, list|
-          next if list.empty?
+          valids = selected_entries(list)
+          next if valids.empty? # an empty or filtered-out day is no day to confirm
 
-          valids = Ptimelog::Joiner.new(compact_on_ticket_only: @durations).join_similar(
-            list.select(&:valid?).sort_by { |entry| entry.ticket.to_s }
-          ).sort_by(&:start_time)
-          total_duration = duration(valids.sum(&:duration))
-
-          output(date, valids, total_duration)
+          output(date, valids, duration(valids.sum(&:duration)))
 
           upload(date) if ask('Upload this day? [Yn]', 'y').downcase == 'y'
         end
       end
 
       private
+
+      def selected_entries(list)
+        Ptimelog::Joiner.new(compact_on_ticket_only: @durations).join_similar(
+          list.select { |entry| entry.valid? && entry.tagged_with?(@tags) }
+              .sort_by { |entry| entry.ticket.to_s }
+        ).sort_by(&:start_time)
+      end
 
       def output(date, entries, total_duration)
         puts date,
@@ -66,7 +73,8 @@ module Ptimelog
       end
 
       def upload(date)
-        options = @durations ? '-d' : ''
+        # the tags are escaped, as they come from the command-line and go back to a shell
+        options = [('-d' if @durations), *@tags.map { |tag| "-t #{tag.shellescape}" }].compact.join(' ')
         cmd = "#{$PROGRAM_NAME} upload #{date} #{options}"
 
         if @dry_run

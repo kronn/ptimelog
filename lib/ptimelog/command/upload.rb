@@ -11,9 +11,11 @@ module Ptimelog
 
         @durations = false
         @entries = {}
+        @tags = []
         @config = Configuration.instance
 
         options.on('-d', '--durations', 'Only upload durations') { @durations = true }
+        options.on('-t', '--tag TAG', 'Only entries with this tag, repeat to narrow down') { |tag| @tags << tag }
       end
 
       def execute(maybe_named_day)
@@ -28,14 +30,18 @@ module Ptimelog
       private
 
       def upload_date(date, list)
-        return if list.empty?
-
-        valids = Ptimelog::Joiner.new(compact_on_ticket_only: @durations).join_similar(
-          list.select(&:valid?).sort_by { |entry| entry.ticket.to_s }
-        )
+        valids = selected_entries(list)
+        return if valids.empty? # an empty or filtered-out day is nothing to upload
 
         puts "Uploading #{date}"
         valids.each { |entry| open_browser(entry) }
+      end
+
+      def selected_entries(list)
+        Ptimelog::Joiner.new(compact_on_ticket_only: @durations).join_similar(
+          list.select { |entry| entry.valid? && entry.tagged_with?(@tags) }
+              .sort_by { |entry| entry.ticket.to_s }
+        )
       end
 
       def open_browser(entry)

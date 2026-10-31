@@ -11,13 +11,15 @@ module Ptimelog
         @debug = false
         @durations = false
         @entries = {}
+        @tags = []
         @config = Configuration.instance
 
         options.on('-d', '--durations', 'Summarize durations by ticket') { @durations = true }
+        options.on('-t', '--tag TAG', 'Only entries with this tag, repeat to narrow down') { |tag| @tags << tag }
         options.on('--debug', 'Show debugging output') { @debug = true }
       end
 
-      def execute(maybe_named_day) # rubocop:disable Metrics/AbcSize,Metrics/CyclomaticComplexity,Metrics/MethodLength
+      def execute(maybe_named_day) # rubocop:disable Metrics/AbcSize
         debug("Requested Day: #{maybe_named_day}")
         @day = Ptimelog::NamedDate.new.named_date(maybe_named_day)
         debug("Resolved Day: #{@day}")
@@ -27,18 +29,21 @@ module Ptimelog
         debug("Found Entries: #{@entries.values.sum(&:size)}")
 
         @entries.each do |date, list|
-          next if list.empty?
+          valids = selected_entries(list)
+          next if valids.empty? # an empty or filtered-out day is no day to report
 
-          valids = Ptimelog::Joiner.new(compact_on_ticket_only: @durations).join_similar(
-            list.select(&:valid?).sort_by { |entry| entry.ticket.to_s }
-          ).sort_by(&:start_time)
-          total_duration = duration(valids.sum(&:duration))
-
-          output(date, valids, total_duration)
+          output(date, valids, duration(valids.sum(&:duration)))
         end
       end
 
       private
+
+      def selected_entries(list)
+        Ptimelog::Joiner.new(compact_on_ticket_only: @durations).join_similar(
+          list.select { |entry| entry.valid? && entry.tagged_with?(@tags) }
+              .sort_by { |entry| entry.ticket.to_s }
+        ).sort_by(&:start_time)
+      end
 
       def output(date, entries, total_duration)
         puts date,

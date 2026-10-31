@@ -61,6 +61,30 @@ describe Ptimelog::Command::Upload do
         expect(uploads_with('to_end_time')).to be_empty
       end
     end
+
+    context 'with a tag filter' do
+      let(:urls) { [] }
+
+      before do
+        cmd.options.parse(%w[--tag webapp])
+
+        allow(cmd).to receive(:puts)
+        allow(cmd).to receive(:xdg_open) { |url, **| urls << url }
+      end
+
+      it 'uploads the entries carrying the tag' do
+        cmd.execute(mocked_timelog_date)
+
+        expect(urls).to have(2).items
+        expect(uploads_with('ordertime[ticket]=12345')).to have(2).items
+      end
+
+      it 'uploads nothing for an entry tagged otherwise' do
+        cmd.execute(mocked_timelog_date)
+
+        expect(uploads_with('ordertime[ticket]=23456')).to be_empty
+      end
+    end
   end
 
   context 'with obsidian as datasource' do
@@ -104,6 +128,33 @@ describe Ptimelog::Command::Upload do
         cmd.execute(date)
 
         expect(uploads_with('ordertime[description]=Anpassungen%20reviewen')).to have(2).items
+      end
+    end
+
+    context 'with a tag filter' do
+      let(:urls) { [] }
+
+      before do
+        cmd.options.parse(%w[--tag hit --tag sac])
+
+        allow(cmd).to receive(:puts)
+        allow(cmd).to receive(:xdg_open) { |url, **| urls << url }
+      end
+
+      it 'uploads only the sessions carrying every wanted tag' do
+        cmd.execute(date)
+
+        # HIT-4711 is tagged 'hit sac' and HIT-1657 'hit sac mv'
+        expect(urls).to have(3).items
+        expect(uploads_with('ordertime[ticket]=HIT-4711')).to have(1).item
+        expect(uploads_with('ordertime[ticket]=HIT-1657')).to have(2).items
+      end
+
+      it 'drops a session carrying only some of them' do
+        cmd.execute(date)
+
+        # 'Anpassungen reviewen' is tagged 'hit sup sww', so 'sac' is missing
+        expect(uploads_with('ordertime[description]=Anpassungen%20reviewen')).to be_empty
       end
     end
   end

@@ -187,6 +187,28 @@ describe Ptimelog::Entry do
     end
   end
 
+  context 'can be filtered by tag, it' do
+    before { subject.tags = 'client debugging server' }
+
+    it 'matches everything if no tag is wanted' do
+      expect(subject).to be_tagged_with([])
+    end
+
+    it 'matches if every wanted tag is present' do
+      expect(subject).to be_tagged_with(%w[client server])
+    end
+
+    it 'does not match if one wanted tag is missing' do
+      expect(subject).to_not be_tagged_with(%w[client missing])
+    end
+
+    it 'does not match an entry without any tags' do
+      subject.tags = nil
+
+      expect(subject).to_not be_tagged_with(%w[client])
+    end
+  end
+
   context 'can be combined' do
     def timelog(attrs)
       entry = described_class.from_timelog(

@@ -49,6 +49,7 @@ small tooling to transfer timelog-entries from gtimelog's timelog.txt or the tas
   - [x] support show-command: output the entries of a day
   - [x] support upload-command: send the entries of a day to ptime
   - [ ] support "last"-day for obsidian
+- [x] filter the entries by tag
 
 ## Installation
 
@@ -102,6 +103,20 @@ edits an inferer-script, which is the thing that can still be edited.
 
 Otherwise, a script to determine the time-account is loaded.
 
+### Filtering by Tag
+
+All actions that list entries (currently: show, upload and confirm) take
+a `-t`/`--tag` parameter to limit the entries to those tagged with it.
+
+    $ ptimelog show today -t hit
+
+It can be repeated to filter more intensely. All mentioned tags must apply.
+
+    $ ptimelog show today -t hit -t mail
+
+A day without a single matching entry is skipped instead of being printed as
+empty, which keeps `ptimelog show all -t hit` readable.
+
 
 ### Adding entries (removed)
 
@@ -152,6 +167,9 @@ The tags are used to determine a script that helps infer the time-account.
 These scripts should be located in `~/.config/ptimelog/inferers/` and be named
 like the first tag used. The script gets the ticket, the description and all
 remaining tags passed as arguments.
+
+Only the first tag picks the script. `--tag` does not care about that order
+and matches a tag at any position.
 
 The output of the script should be the ID of the time-account and the
 billable-state as "true" or "false". Both items need to be separated by

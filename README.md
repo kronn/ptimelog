@@ -262,6 +262,11 @@ space-separated string of tags, identical to what the dayplanner-entries used
 to carry after their `--`. The first tag selects the inferer-script, the rest
 are passed to it. A task without that key is still listed, but has no account.
 
+Both keys are inherited: a subtask which carries none of them takes them
+from its parent task, up the whole chain. So the ticket can sit once in the
+frontmatter of a file task, while the time is tracked on its subtasks. A key
+on the subtask itself always wins.
+
 If your vault already uses other names for these keys, map them with
 `operon_custom_keys`. A key you leave out keeps its default:
 

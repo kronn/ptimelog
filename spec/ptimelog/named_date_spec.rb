@@ -243,6 +243,16 @@ describe Ptimelog::NamedDate do
     expect(subject.named_date(date)).to be date
   end
 
+  describe '#title' do
+    it 'spells out a month-range as its name and year' do
+      expect(subject.title('2026-10-01'..'2026-10-31')).to eq 'October 2026'
+    end
+
+    it 'leaves a single day as it is' do
+      expect(subject.title('2026-10-07')).to eq '2026-10-07'
+    end
+  end
+
   context 'taking the timelog into account' do
     let(:last_day) { mocked_timelog_last_day }
 

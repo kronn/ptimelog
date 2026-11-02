@@ -15,6 +15,7 @@ parser.add_command(Ptimelog::Command::Info.new)
 
 parser.add_command(Ptimelog::Command::Edit.new)
 parser.add_command(Ptimelog::Command::Show.new)
+parser.add_command(Ptimelog::Command::Summarize.new)
 parser.add_command(Ptimelog::Command::Upload.new)
 parser.add_command(Ptimelog::Command::Confirm.new)
 

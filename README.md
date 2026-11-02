@@ -69,6 +69,7 @@ there.
 Currently supported actions are
 
 - show
+- summarize
 - upload
 - confirm
 - edit
@@ -116,6 +117,39 @@ both more annoying and potentially gentler on your RAM. I know, boring...
 refuses with an error instead of silently showing every day it knows. Use "all"
 for now.
 
+### Summarizing a range
+
+`show` answers "what did I do, and when". For reporting and invoicing, the
+question is "how much time went into what", and a day is no useful group for
+that. That is what `summarize` is for:
+
+    $ ptimelog summarize october
+    October 2026
+    ----------
+    03:00 | HIT-4711: Release | hit sac
+    02:00 | HIT-1657: Zeug machen | hit sac mv
+    01:00 | Rechnung prüfen
+    ----------
+    Total work done: 06:00 hours
+    ----------------------------
+
+There is one title, which is the requested range spelled out, and one total to
+cross-check against. No times of day are listed, they say nothing about an
+amount of work. Durations are implied, so there is no `-d`; `-t` filters as
+everywhere else.
+
+Two entries are merged when their ticket **and** their tags are the same, no
+matter which day they were tracked on. The tags decide the time-account, so
+entries which differ in them have to stay apart. An entry without a ticket
+carries nothing to merge it by and therefore stays on its own — if you want it
+joined, add the metadata to the task.
+
+This also means `summarize` can split lines differently than `show -d`, which
+merges an untagged entry into a tagged one of the same ticket. `show` is
+unchanged.
+
+A single day works as well, it is simply its own title.
+
 ### Edit-Identifier
 
 When the action is "edit", the next argument is treated as script that should
@@ -130,8 +164,8 @@ Otherwise, a script to determine the time-account is loaded.
 
 ### Filtering by Tag
 
-All actions that list entries (currently: show, upload and confirm) take
-a `-t`/`--tag` parameter to limit the entries to those tagged with it.
+All actions that list entries (currently: show, summarize, upload and confirm)
+take a `-t`/`--tag` parameter to limit the entries to those tagged with it.
 
     $ ptimelog show today -t hit
 

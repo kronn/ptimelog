@@ -86,7 +86,7 @@ module Ptimelog
 
     # Every task of the vault, an inline one on its line, a file task in its frontmatter
     def tasks
-      markdown_files.flat_map do |fn|
+      @tasks ||= markdown_files.flat_map do |fn|
         frontmatter, body = split_frontmatter(File.read(fn, encoding: 'UTF-8'))
 
         file_tasks(frontmatter, fn) + inline_tasks(body)
@@ -160,14 +160,26 @@ module Ptimelog
 
       Ptimelog::Entry.new.tap do |entry|
         entry.date        = start.strftime('%F')
-        entry.ticket      = fields[custom_key('ticket')]
+        entry.ticket      = field(fields, 'ticket')
         entry.description = task[:description]
-        entry.tags        = fields[custom_key('inferer')]
+        entry.tags        = field(fields, 'inferer')
         entry.start_time  = start.strftime('%R')
         entry.finish_time = Time.parse(session[:stop]).strftime('%R')
 
         entry.infer_ptime_settings
       end
+    end
+
+    # A subtask only carries what differs from its parent, ticket and tags stay up there
+    def field(fields, name)
+      key = custom_key(name)
+
+      fields[key] || tasks_by_id[fields['parentTask']]&.[](key)
+    end
+
+    # A task without an operonId can be tracked, but never be a parent
+    def tasks_by_id
+      @tasks_by_id ||= tasks.to_h { |task| [task[:fields]['operonId'], task[:fields]] }.except(nil)
     end
 
     def custom_key(name) = self.class.custom_keys.fetch(name)

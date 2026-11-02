@@ -114,6 +114,19 @@ RSpec.describe Ptimelog::Operon do
       end
     end
 
+    context 'when a subtask tracks the time' do
+      let(:date) { '2026-11-02' }
+      let(:setup) { entries.find { |entry| entry.description == 'Projektsetup' } }
+
+      it 'takes the ticket from its parent task' do
+        expect(setup.ticket).to eq 'HIT-8'
+      end
+
+      it 'takes the tags from its parent task' do
+        expect(setup.tags).to eq %w[hit aba]
+      end
+    end
+
     context 'with custom keys' do
       let(:zeug) { entries.find { |entry| entry.description == 'HIT-12345: Zeug machen' } }
 

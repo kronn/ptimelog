@@ -41,6 +41,28 @@ describe Ptimelog::Entry do
 
       expect(subject.to_s).to eql '10:00 - 11:45 | 1.75h | important work | client'
     end
+
+    it 'labels itself without the times, for a report which has no use for them' do
+      expect(subject.label).to eql '12345: important work | client'
+    end
+  end
+
+  describe '.format_duration' do
+    it 'formats seconds as HH:MM' do
+      expect(described_class.format_duration(((3 * 60) + 15) * 60)).to eql '03:15'
+    end
+
+    it 'counts the hours of a whole month, instead of wrapping after a day' do
+      expect(described_class.format_duration(84 * 3600)).to eql '84:00'
+    end
+
+    it 'adds the hours of several days to the ones of the remainder' do
+      expect(described_class.format_duration((((2 * 24) + 3) * 3600) + (15 * 60))).to eql '51:15'
+    end
+
+    it 'formats nothing as nothing' do
+      expect(described_class.format_duration(0)).to eql '00:00'
+    end
   end
 
   context 'rounds entry times to nearest 15 minutes by default' do

@@ -31,6 +31,14 @@ module Ptimelog
         entry.from_timelog(matched_line)
         entry
       end
+
+      # A month of work is more than 24 hours, so only the remainder is a time of day
+      def format_duration(seconds)
+        days, rest = seconds.divmod(86_400)
+        hours, minutes = Time.at(rest).utc.strftime('%H:%M').split(':')
+
+        format('%<hours>02d:%<minutes>s', hours: (days * 24) + hours.to_i, minutes: minutes)
+      end
     end
 
     # TODO: this only covers one backend, move into timelog-class
@@ -116,17 +124,22 @@ module Ptimelog
       format('%.02f', duration / 3600.0)
     end
 
-    def to_s
+    # What an entry is about, without a word about when it happened
+    def label
       billable = billable? ? '($)' : nil
 
       tags = tag_list.join(' ') if tag_list.any?
       desc = [@ticket, @description].compact.join(': ')
       acc  = [@account, billable].compact.join(' ') if @account
 
+      [desc, tags, acc].compact.join(" #{SEPARATOR} ")
+    end
+
+    def to_s
       [
         @start_time, '-', @finish_time, SEPARATOR,
         "#{duration_hours}h", SEPARATOR,
-        [desc, tags, acc].compact.join(" #{SEPARATOR} "),
+        label,
       ].compact.join(' ')
     end
 

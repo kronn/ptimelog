@@ -125,6 +125,13 @@ RSpec.describe Ptimelog::Operon do
       it 'takes the tags from its parent task' do
         expect(setup.tags).to eq %w[hit aba]
       end
+
+      it 'looks further up when the parent carries nothing either' do
+        docs = entries.find { |entry| entry.description == 'Doku lesen' }
+
+        expect(docs.ticket).to eq 'HIT-8'
+        expect(docs.tags).to eq %w[hit aba]
+      end
     end
 
     context 'with custom keys' do

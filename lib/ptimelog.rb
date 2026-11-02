@@ -31,6 +31,7 @@ module Ptimelog
     autoload :Edit, 'ptimelog/command/edit'
     autoload :Info, 'ptimelog/command/info'
     autoload :Show, 'ptimelog/command/show'
+    autoload :Summarize, 'ptimelog/command/summarize'
     autoload :Upload, 'ptimelog/command/upload'
   end
 end

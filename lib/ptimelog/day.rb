@@ -4,6 +4,8 @@ module Ptimelog
   # Wrap loading of all entries of a day
   class Day
     def initialize(date)
+      raise(MonthNotSupported, date) if date.is_a?(Range)
+
       @date = NamedDate.new.date(date)
     end
 

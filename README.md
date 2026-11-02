@@ -87,9 +87,34 @@ For reusability in a shell-history the following keywords are supported:
 - today
 - yesterday
 - all
+- a weekday, full or shortened: monday, mon, tue, ...
 
 Currently, you need to pass a day. The previously exisiting "last" worked fine
 to timelog.txt, but not for Obsidian.
+
+#### Whole months
+
+A month-name selects every day of that month, `month` the current one:
+
+    $ ptimelog show october
+    $ ptimelog show oct
+    $ ptimelog show month
+
+Like a weekday, a month looks backwards: in November 2026, `december` is the
+one of 2025. The current month counts, unfinished as it is. If you want the
+current month, the keyword "month" is there. This nicely highlight that at
+least germanic languages do not have the monthly equivalent of today. "tomonth"
+would have a candidate, but... yeah, fixing that is outside of the scope of
+this project (for now, at least).
+
+The output stays grouped by day, and so does `-d`, which also summarizes per
+ticket within a day, not across the month. `upload october` opens a browser-tab
+per entry of the whole month; `confirm october` asks per day and is therefore
+both more annoying and potentially gentler on your RAM. I know, boring...
+
+:warn: Only the Obsidian-Datasource supports this. The timelog.txt-Datasource
+refuses with an error instead of silently showing every day it knows. Use "all"
+for now.
 
 ### Edit-Identifier
 

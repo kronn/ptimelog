@@ -209,13 +209,19 @@ The start is implicit from the preceding line.
    `previous_entry.date == NamedDate.new.named_date('yesterday')`. After a week
    off, the previous entry is not from yesterday and the day separator is
    skipped. Compare against "not today" instead.
-3. **`previous_entry` skips `**`-lines,** so the start it reports after a lunch
+3. **`previous_entry` is day-only.** Since `show october`, `NamedDate` can
+   return a range of days, and `DataSource` hands it straight to
+   `Operon.new`. `Operon#previous_entry` has no caller in `lib/` today, so it
+   never sees one; `add` would be the first. Guard it there (or in
+   `Operon#previous_entry` itself) — unguarded, it writes the whole range into
+   `entry.date` and the appended line is garbage.
+4. **`previous_entry` skips `**`-lines,** so the start it reports after a lunch
    break is the pre-lunch finish. Harmless for timelog.txt, where no start is
    written; it matters for anything that displays or uploads the entry.
-4. **A missing or empty timelog.txt** raises `Errno::ENOENT` or trips
+5. **A missing or empty timelog.txt** raises `Errno::ENOENT` or trips
    `tokenize(nil)` in `previous_entry`. The old spec had a "does not need
    existing entries" case; it was never implemented.
-5. **`timelog` defaults to `true`** (`lib/ptimelog/configuration.rb`), and
+6. **`timelog` defaults to `true`** (`lib/ptimelog/configuration.rb`), and
    `DataSource#type` checks it before `obsidian`. A vault user who never set
    `timelog: false` gets the timelog backend.
 

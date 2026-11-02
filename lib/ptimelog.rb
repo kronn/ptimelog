@@ -23,6 +23,7 @@ module Ptimelog
   # timelog.txt
   autoload :Day, 'ptimelog/day'
   autoload :Timelog, 'ptimelog/timelog'
+  autoload :MonthNotSupported, 'ptimelog/month_not_supported'
 
   # Collection of commands available at the CLI
   module Command

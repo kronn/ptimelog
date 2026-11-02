@@ -194,6 +194,50 @@ describe Ptimelog::NamedDate do
     end
   end
 
+  context 'months are known by name:' do
+    let(:today) { '2026-11-02' }
+
+    it 'spans the whole month, from the first to the last day' do
+      Timecop.travel(today) do
+        expect(subject.named_date('october')).to eq('2026-10-01'..'2026-10-31')
+      end
+    end
+
+    it 'knows the shortened name, too' do
+      Timecop.travel(today) do
+        expect(subject.named_date('oct')).to eq('2026-10-01'..'2026-10-31')
+      end
+    end
+
+    it 'takes the current month for "month"' do
+      Timecop.travel(today) do
+        expect(subject.named_date('month')).to eq('2026-11-01'..'2026-11-30')
+      end
+    end
+
+    it 'the current month is not over yet, therefore the previous is taken' do
+      Timecop.travel(today) do
+        expect(subject.named_date('november')).to eq('2025-11-01'..'2025-11-30')
+      end
+    end
+
+    it 'looks backwards, a later month is the one of the previous year' do
+      Timecop.travel(today) do
+        expect(subject.named_date('december')).to eq('2025-12-01'..'2025-12-31')
+      end
+    end
+
+    it 'knows about leap-years' do
+      Timecop.travel('2024-03-01') do
+        expect(subject.named_date('february')).to eq('2024-02-01'..'2024-02-29')
+      end
+    end
+
+    it 'is no month if the word is none' do
+      expect(subject.named_date('whatever')).to be_nil
+    end
+  end
+
   it 'understands and accepts dates in YYYY-MM-DD format' do
     date = '1970-01-01'
     expect(subject.named_date(date)).to be date

@@ -44,10 +44,11 @@ module Ptimelog
     # A session belongs to the day it started on. Plans and running timers are no time yet
     def entries
       tasks.flat_map { |task| entries_of(task) }
-           .sort_by(&:start_time)
+           .sort_by { |entry| [entry.date, entry.start_time] }
     end
 
     # What a new entry would continue from: a running timer, the last session, the start of the day
+    # shortcut: only meaningful for a single day, guard when a caller may pass a range
     def previous_entry
       start = running_timer || entries.last&.finish_time || @configuration['operon_start_time'] || '08:00'
 
@@ -146,19 +147,23 @@ module Ptimelog
       started && Time.parse(started).strftime('%R')
     end
 
+    # @day is a single date or a range of them, a whole month
     def on_day?(datetime)
-      Time.parse(datetime).strftime('%F') == @day
+      day = Time.parse(datetime).strftime('%F')
+
+      @day.is_a?(Range) ? @day.cover?(day) : @day == day
     end
 
     def entry_for(session, task) # rubocop:disable Metrics/AbcSize
       fields = task[:fields]
+      start  = Time.parse(session[:start])
 
       Ptimelog::Entry.new.tap do |entry|
-        entry.date        = @day
+        entry.date        = start.strftime('%F')
         entry.ticket      = fields[custom_key('ticket')]
         entry.description = task[:description]
         entry.tags        = fields[custom_key('inferer')]
-        entry.start_time  = Time.parse(session[:start]).strftime('%R')
+        entry.start_time  = start.strftime('%R')
         entry.finish_time = Time.parse(session[:stop]).strftime('%R')
 
         entry.infer_ptime_settings

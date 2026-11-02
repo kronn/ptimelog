@@ -19,7 +19,7 @@ module Ptimelog
 
     def entries
       case type
-      when :obsidian then { @day => backend.entries }
+      when :obsidian then backend.entries.group_by(&:date)
       when :timelog then Ptimelog::Day.new(@day).entries
       else
         []

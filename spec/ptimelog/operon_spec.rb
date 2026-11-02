@@ -138,6 +138,27 @@ RSpec.describe Ptimelog::Operon do
     end
   end
 
+  describe '#entries of a whole month' do
+    let(:date) { '2026-10-01'..'2026-10-31' }
+
+    it 'collects the sessions of every day in the range' do
+      expect(entries.size).to eq 11
+    end
+
+    it 'dates every entry after the start of its session, not after the range' do
+      expect(entries.map(&:date).uniq).to eq %w[2026-10-06 2026-10-07]
+    end
+
+    it 'sorts by day first, then by start-time' do
+      expect(entries.map { |entry| [entry.date, entry.start_time] })
+        .to eq entries.map { |entry| [entry.date, entry.start_time] }.sort
+    end
+
+    it 'still ignores a day outside the range' do
+      expect(described_class.new('2026-09-01'..'2026-09-30').entries).to be_empty
+    end
+  end
+
   describe '#previous_entry' do
     subject(:previous) { operon.previous_entry }
 

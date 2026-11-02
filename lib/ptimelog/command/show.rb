@@ -32,7 +32,7 @@ module Ptimelog
           valids = selected_entries(list)
           next if valids.empty? # an empty or filtered-out day is no day to report
 
-          output(date, valids, duration(valids.sum(&:duration)))
+          output(date, valids, Ptimelog::Entry.format_duration(valids.sum(&:duration)))
         end
       end
 
@@ -65,8 +65,6 @@ module Ptimelog
 
         warn msg
       end
-
-      def duration(durations) = Time.at(durations).utc.strftime('%H:%M')
     end
   end
 end

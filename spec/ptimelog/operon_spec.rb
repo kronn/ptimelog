@@ -132,6 +132,13 @@ RSpec.describe Ptimelog::Operon do
         expect(docs.ticket).to eq 'HIT-8'
         expect(docs.tags).to eq %w[hit aba]
       end
+
+      it 'keeps its own keys, a subtask can belong elsewhere' do
+        invoice = entries.find { |entry| entry.description == 'Rechnung testen' }
+
+        expect(invoice.ticket).to eq 'HIT-9'
+        expect(invoice.tags).to eq %w[hit sup]
+      end
     end
 
     context 'with custom keys' do

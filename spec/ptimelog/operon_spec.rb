@@ -139,6 +139,14 @@ RSpec.describe Ptimelog::Operon do
         expect(invoice.ticket).to eq 'HIT-9'
         expect(invoice.tags).to eq %w[hit sup]
       end
+
+      # a hand-edited note can make two tasks each others parent
+      it 'survives a cycle of parents' do
+        chicken = entries.find { |entry| entry.description == 'Henne' }
+
+        expect(chicken.ticket).to be_nil
+        expect(chicken.tags).to be_nil
+      end
     end
 
     context 'with custom keys' do

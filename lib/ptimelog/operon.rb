@@ -171,10 +171,12 @@ module Ptimelog
     end
 
     # A subtask only carries what differs from its parent, ticket and tags stay up there
-    def field(fields, name)
+    def field(fields, name, seen = [])
+      return if seen.include?(fields) # a hand-edited note can make two tasks each others parent
+
       parent = tasks_by_id[fields['parentTask']]
 
-      fields[custom_key(name)] || (parent && field(parent, name))
+      fields[custom_key(name)] || (parent && field(parent, name, seen << fields))
     end
 
     # A task without an operonId can be tracked, but never be a parent

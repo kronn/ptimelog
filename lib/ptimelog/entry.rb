@@ -32,12 +32,11 @@ module Ptimelog
         entry
       end
 
-      # A month of work is more than 24 hours, so only the remainder is a time of day
       def format_duration(seconds)
-        days, rest = seconds.divmod(86_400)
-        hours, minutes = Time.at(rest).utc.strftime('%H:%M').split(':')
+        full_days, last_day = seconds.divmod(86_400)
+        hours, minutes = Time.at(last_day).utc.strftime('%H:%M').split(':')
 
-        format('%<hours>02d:%<minutes>s', hours: (days * 24) + hours.to_i, minutes: minutes)
+        format('%<hours>02d:%<minutes>s', hours: (full_days * 24) + hours.to_i, minutes: minutes)
       end
     end
 
@@ -124,7 +123,6 @@ module Ptimelog
       format('%.02f', duration / 3600.0)
     end
 
-    # What an entry is about, without a word about when it happened
     def label
       billable = billable? ? '($)' : nil
 

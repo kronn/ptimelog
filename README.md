@@ -126,8 +126,8 @@ that. That is what `summarize` is for:
     $ ptimelog summarize october
     October 2026
     ----------
-    03:00 | HIT-4711: Release | hit sac
-    02:00 | HIT-1657: Zeug machen | hit sac mv
+    03:00 | HIT-4711: Release | hit client
+    02:00 | HIT-2342: Zeug machen | hit client topic
     01:00 | Rechnung prüfen
     ----------
     Total work done: 06:00 hours

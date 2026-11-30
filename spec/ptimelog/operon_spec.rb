@@ -114,6 +114,41 @@ RSpec.describe Ptimelog::Operon do
       end
     end
 
+    context 'when a subtask tracks the time' do
+      let(:date) { '2026-11-02' }
+      let(:setup) { entries.find { |entry| entry.description == 'Projektsetup' } }
+
+      it 'takes the ticket from its parent task' do
+        expect(setup.ticket).to eq 'HIT-8'
+      end
+
+      it 'takes the tags from its parent task' do
+        expect(setup.tags).to eq %w[hit aba]
+      end
+
+      it 'looks further up when the parent carries nothing either' do
+        docs = entries.find { |entry| entry.description == 'Doku lesen' }
+
+        expect(docs.ticket).to eq 'HIT-8'
+        expect(docs.tags).to eq %w[hit aba]
+      end
+
+      it 'keeps its own keys, a subtask can belong elsewhere' do
+        invoice = entries.find { |entry| entry.description == 'Rechnung testen' }
+
+        expect(invoice.ticket).to eq 'HIT-9'
+        expect(invoice.tags).to eq %w[hit sup]
+      end
+
+      # a hand-edited note can make two tasks each others parent
+      it 'survives a cycle of parents' do
+        chicken = entries.find { |entry| entry.description == 'Henne' }
+
+        expect(chicken.ticket).to be_nil
+        expect(chicken.tags).to be_nil
+      end
+    end
+
     context 'with custom keys' do
       let(:zeug) { entries.find { |entry| entry.description == 'HIT-12345: Zeug machen' } }
 

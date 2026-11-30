@@ -126,8 +126,8 @@ that. That is what `summarize` is for:
     $ ptimelog summarize october
     October 2026
     ----------
-    03:00 | HIT-4711: Release | hit sac
-    02:00 | HIT-1657: Zeug machen | hit sac mv
+    03:00 | HIT-4711: Release | hit client
+    02:00 | HIT-2342: Zeug machen | hit client topic
     01:00 | Rechnung prüfen
     ----------
     Total work done: 06:00 hours
@@ -261,6 +261,11 @@ Ticket and account-tags come from two custom keys, which you can create in
 space-separated string of tags, identical to what the dayplanner-entries used
 to carry after their `--`. The first tag selects the inferer-script, the rest
 are passed to it. A task without that key is still listed, but has no account.
+
+Both keys are inherited: a subtask which carries none of them takes them
+from its parent task, up the whole chain. So the ticket can sit once in the
+frontmatter of a file task, while the time is tracked on its subtasks. A key
+on the subtask itself always wins.
 
 If your vault already uses other names for these keys, map them with
 `operon_custom_keys`. A key you leave out keeps its default:

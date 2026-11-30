@@ -29,7 +29,7 @@ module Ptimelog
           valids = selected_entries(list)
           next if valids.empty? # an empty or filtered-out day is no day to confirm
 
-          output(date, valids, duration(valids.sum(&:duration)))
+          output(date, valids, Ptimelog::Entry.format_duration(valids.sum(&:duration)))
 
           upload(date) if ask('Upload this day? [Yn]', 'y').downcase == 'y'
         end
@@ -83,8 +83,6 @@ module Ptimelog
           system(cmd)
         end
       end
-
-      def duration(durations) = Time.at(durations).utc.strftime('%H:%M')
     end
   end
 end

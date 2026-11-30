@@ -20,6 +20,12 @@ module Ptimelog
       end
     end
 
+    # How to spell out a resolved date in a report
+    # shortcut: every range we build is a month, revisit when a free range becomes requestable
+    def title(date)
+      date.is_a?(Range) ? Date.parse(date.first).strftime('%B %Y') : date.to_s
+    end
+
     private
 
     # A bare name is either a weekday or a month, both the most recent one

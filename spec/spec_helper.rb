@@ -13,6 +13,10 @@ require 'cmdparse'
 require 'timecop'
 require 'rspec/collection_matchers'
 
+# avoid looking in the live config in ~/.config/ptimelog/config, the path is derived from HOME
+# TODO: refactor this to use XDG_CONFIG_HOME instead
+ENV['HOME'] = File.expand_path('fixtures/empty', __dir__)
+
 RSpec.configure do |rspec|
   # This config option will be enabled by default on RSpec 4,
   # but for reasons of backwards compatibility, you have to

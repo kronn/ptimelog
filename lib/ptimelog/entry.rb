@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'shellwords'
 require 'time'
 
 module Ptimelog
@@ -182,22 +183,27 @@ module Ptimelog
       @script_name ||= first_tag
     end
 
-    def script_args
-      @script_args ||= tail_tags.split.map(&:inspect).join(' ')
+    def inferer_args
+      [@script.inferer(script_name).to_s, @ticket.to_s, @description.to_s, *tail_tags.split]
     end
 
     def infer_entry_attributes
-      script = @script.inferer(script_name)
+      args = inferer_args
+      @inferer_cmd = args.shelljoin
 
-      cmd = %(#{script} "#{@ticket}" "#{@description}" #{script_args})
-      @inferer_cmd = cmd
-
-      results = `#{cmd}`.chomp.split
+      results = run_inferer(args).chomp.split
       account = results[0]
       billable = ((results[1] || 'false').to_s == 'true' ? BILLABLE : NON_BILLABLE)
       publishable = ((results[2] || 'true').to_s == 'true')
 
       [account, billable, publishable]
+    end
+
+    def run_inferer(args)
+      IO.popen(args, &:read) # pass the read as a block to auto-close the stream
+    rescue SystemCallError => e
+      warn e.message
+      ''
     end
   end
 end

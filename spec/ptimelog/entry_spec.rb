@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
+require 'tmpdir'
 
 describe Ptimelog::Entry do
   context 'has a string representation' do
@@ -131,6 +132,31 @@ describe Ptimelog::Entry do
 
       expect(subject.account).to eq '1234'
       expect(subject).to be_billable
+    end
+
+    it 'without evaluating shell-syntax in the entry' do
+      Dir.mktmpdir do |dir|
+        marker = File.join(dir, 'pwned')
+        subject.ticket = %("; touch #{marker}; ")
+        subject.description = "`touch #{marker}` $(touch #{marker})"
+        subject.tags = "mocked $(touch #{marker})"
+        subject.instance_variable_set(:@script, script_mock)
+
+        subject.infer_ptime_settings
+
+        expect(File).to_not exist(marker)
+        expect(subject.account).to eq '1234'
+      end
+    end
+
+    it 'without failing on a broken inferer' do
+      # exists, but is not executable
+      broken = instance_double(Ptimelog::Script, inferer: fixtures_dir / 'operon_custom_keys.yml')
+      subject.instance_variable_set(:@script, broken)
+
+      # an exception would fail this as well
+      expect { subject.infer_ptime_settings }.to output(/Permission denied/).to_stderr
+      expect(subject.account).to be_nil
     end
 
     it 'if the entry is not hidden' do

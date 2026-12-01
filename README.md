@@ -50,6 +50,7 @@ small tooling to transfer timelog-entries from gtimelog's timelog.txt or the tas
   - [x] support upload-command: send the entries of a day to ptime
   - [ ] support "last"-day for obsidian
 - [x] filter the entries by tag
+- [ ] Improve failure-handling of missing or broken inferers
 
 ## Installation
 

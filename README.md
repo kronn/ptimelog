@@ -77,6 +77,21 @@ Currently supported actions are
 - version
 - help
 - info
+- completion
+
+### Shell completion
+
+For Bash, add this line to `~/.bashrc`:
+
+    source <(ptimelog completion bash)
+
+For Zsh, add this line to `~/.zshrc` after `compinit`:
+
+    source <(ptimelog completion zsh)
+
+Try `ptimelog sh<Tab>` or `ptimelog show yes<Tab>`. The script completes
+actions and date keywords, including weekday and month names. Pressing Tab
+does not run ptimelog or read your timelog.txt or Obsidian vault.
 
 ### Date-Identifier
 

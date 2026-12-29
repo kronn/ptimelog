@@ -27,6 +27,7 @@ module Ptimelog
 
   # Collection of commands available at the CLI
   module Command
+    autoload :Completion, 'ptimelog/command/completion'
     autoload :Confirm, 'ptimelog/command/confirm'
     autoload :Edit, 'ptimelog/command/edit'
     autoload :Info, 'ptimelog/command/info'
